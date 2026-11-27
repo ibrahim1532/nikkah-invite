@@ -1400,97 +1400,7 @@ export default function App() {
       </header>
 
       <main className="pt-14">
-        {/* 3. QURANIC RECITATION SECTION */}
-        <section id="quran" className="py-14 sm:py-20 px-5 sm:px-8 border-b border-[rgba(74,16,16,0.16)]">
-          <div className="max-w-[600px] mx-auto text-center">
-            <div className="flex justify-center mb-3">
-              <DiamondOrnament />
-            </div>
-
-            <p className={`text-[#6F4E49] mb-5 ${isUrdu ? "lbl-ur" : "lbl-en"}`}>{t.l2}</p>
-
-            <p lang="ar" className="font-ar text-2xl sm:text-[29px] text-[#350C0C] mb-3">
-              وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا
-              وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ
-              يَتَفَكَّرُونَ
-            </p>
-
-            <p className={`text-[#6F4E49] mb-4 ${isUrdu ? "lbl-ur" : "lbl-en"}`}>{t.ref}</p>
-
-            <p
-              className={`max-w-[42ch] mx-auto text-[#6F4E49] ${
-                isUrdu
-                  ? "font-urdu text-base sm:text-lg"
-                  : "font-body italic text-lg sm:text-[20px] leading-relaxed"
-              }`}
-            >
-              {t.verseTr}
-            </p>
-
-            <div className="mt-8 max-w-[400px] mx-auto cotton-card border border-[rgba(74,16,16,0.22)] shadow-[0_12px_26px_rgba(53,12,12,0.09),inset_0_1px_0_rgba(255,255,255,0.8)] px-3.5 py-3">
-              <div className="flex items-center gap-3.5">
-                <button
-                  type="button"
-                  onClick={togglePlayAudio}
-                  aria-label={isPlaying ? "Pause recitation" : "Play recitation"}
-                  className="w-10 h-10 flex-none rounded-full bg-[#4A1010] text-[#F2EDE0] border border-[#4A1010] shadow-[0_4px_10px_rgba(53,12,12,0.24)] flex items-center justify-center hover:opacity-90 transition-opacity cursor-pointer"
-                >
-                  {isPlaying ? (
-                    <PauseIcon className="w-3.5 h-3.5" />
-                  ) : (
-                    <PlayIcon className="w-3.5 h-3.5 ms-0.5" />
-                  )}
-                </button>
-
-                <div className="flex-1 min-w-0 text-start">
-                  <div
-                    role="slider"
-                    aria-label="Audio progress"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.round(progressPercent)}
-                    tabIndex={0}
-                    onClick={handleSeek}
-                    className="h-4 flex items-center cursor-pointer"
-                  >
-                    <div className="w-full h-[1.5px] bg-[rgba(74,16,16,0.2)] overflow-hidden">
-                      <div
-                        className="h-full bg-[#4A1010] transition-all duration-150"
-                        style={{ width: `${progressPercent}%` }}
-                      />
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 mt-0.5">
-                    <span
-                      className={`truncate text-[#6F4E49] ${
-                        isUrdu ? "font-urdu text-xs" : "font-body text-[10.5px] uppercase tracking-[0.14em]"
-                      }`}
-                    >
-                      {isUrdu ? config.audio.labelUr : config.audio.labelEn}
-                    </span>
-                    <span className="text-[11px] text-[#6F4E49] tabular-serif flex-none">
-                      {formatAudioTime(audioCurrent, lang)} / {formatAudioTime(audioDuration, lang)}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={toggleMute}
-                  aria-label={isMuted ? "Unmute" : "Mute"}
-                  className="p-1.5 text-[#6F4E49] hover:text-[#4A1010] transition-colors cursor-pointer"
-                >
-                  {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                </button>
-              </div>
-              {audioError && (
-                <p className="mt-2 text-xs text-[#4A1010] text-center">{t.audioError}</p>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* 4. MAIN INVITATION */}
+{/* 4. MAIN INVITATION */}
         <section id="invitation" className="py-14 sm:py-20 px-4 sm:px-8">
           <div className="max-w-[560px] mx-auto">
             <div className="relative cotton-card border border-[rgba(74,16,16,0.22)] border-t-[rgba(255,253,246,0.92)] rounded-t-[200px] sm:rounded-t-[240px] rounded-b-[1px] px-6 sm:px-12 pt-16 sm:pt-20 pb-12 sm:pb-14 text-center shadow-[0_24px_52px_rgba(53,12,12,0.12),0_6px_14px_rgba(53,12,12,0.07),inset_0_0_42px_rgba(135,98,64,0.09),inset_0_1px_0_rgba(255,255,255,0.85)]">
@@ -1604,8 +1514,7 @@ export default function App() {
             </div>
           </div>
         </section>
-
-        {/* 5. EVENT DETAILS & COUNTDOWN */}
+   {/* 5. EVENT DETAILS & COUNTDOWN */}
         <section id="details" className="wine-velvet text-[#F2EDE0] py-16 sm:py-22 px-4 sm:px-8">
           <div className="max-w-[580px] mx-auto">
             <div
@@ -1746,6 +1655,100 @@ export default function App() {
           </div>
         </section>
 
+
+        {/* 3. QURANIC RECITATION SECTION */}
+        <section id="quran" className="py-14 sm:py-20 px-5 sm:px-8 border-b border-[rgba(74,16,16,0.16)]">
+          <div className="max-w-[600px] mx-auto text-center">
+            <div className="flex justify-center mb-3">
+              <DiamondOrnament />
+            </div>
+
+            <p className={`text-[#6F4E49] mb-5 ${isUrdu ? "lbl-ur" : "lbl-en"}`}>{t.l2}</p>
+
+            <p lang="ar" className="font-ar text-2xl sm:text-[29px] text-[#350C0C] mb-3">
+              وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا
+              وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ
+              يَتَفَكَّرُونَ
+            </p>
+
+            <p className={`text-[#6F4E49] mb-4 ${isUrdu ? "lbl-ur" : "lbl-en"}`}>{t.ref}</p>
+
+            <p
+              className={`max-w-[42ch] mx-auto text-[#6F4E49] ${
+                isUrdu
+                  ? "font-urdu text-base sm:text-lg"
+                  : "font-body italic text-lg sm:text-[20px] leading-relaxed"
+              }`}
+            >
+              {t.verseTr}
+            </p>
+
+            <div className="mt-8 max-w-[400px] mx-auto cotton-card border border-[rgba(74,16,16,0.22)] shadow-[0_12px_26px_rgba(53,12,12,0.09),inset_0_1px_0_rgba(255,255,255,0.8)] px-3.5 py-3">
+              <div className="flex items-center gap-3.5">
+                <button
+                  type="button"
+                  onClick={togglePlayAudio}
+                  aria-label={isPlaying ? "Pause recitation" : "Play recitation"}
+                  className="w-10 h-10 flex-none rounded-full bg-[#4A1010] text-[#F2EDE0] border border-[#4A1010] shadow-[0_4px_10px_rgba(53,12,12,0.24)] flex items-center justify-center hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                  {isPlaying ? (
+                    <PauseIcon className="w-3.5 h-3.5" />
+                  ) : (
+                    <PlayIcon className="w-3.5 h-3.5 ms-0.5" />
+                  )}
+                </button>
+
+                <div className="flex-1 min-w-0 text-start">
+                  <div
+                    role="slider"
+                    aria-label="Audio progress"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(progressPercent)}
+                    tabIndex={0}
+                    onClick={handleSeek}
+                    className="h-4 flex items-center cursor-pointer"
+                  >
+                    <div className="w-full h-[1.5px] bg-[rgba(74,16,16,0.2)] overflow-hidden">
+                      <div
+                        className="h-full bg-[#4A1010] transition-all duration-150"
+                        style={{ width: `${progressPercent}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 mt-0.5">
+                    <span
+                      className={`truncate text-[#6F4E49] ${
+                        isUrdu ? "font-urdu text-xs" : "font-body text-[10.5px] uppercase tracking-[0.14em]"
+                      }`}
+                    >
+                      {isUrdu ? config.audio.labelUr : config.audio.labelEn}
+                    </span>
+                    <span className="text-[11px] text-[#6F4E49] tabular-serif flex-none">
+                      {formatAudioTime(audioCurrent, lang)} / {formatAudioTime(audioDuration, lang)}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  aria-label={isMuted ? "Unmute" : "Mute"}
+                  className="p-1.5 text-[#6F4E49] hover:text-[#4A1010] transition-colors cursor-pointer"
+                >
+                  {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                </button>
+              </div>
+              {audioError && (
+                <p className="mt-2 text-xs text-[#4A1010] text-center">{t.audioError}</p>
+              )}
+            </div>
+          </div>
+        </section>
+
+       
+
+     
         {/* 6. VENUE & CALENDAR */}
         <section id="venue" className="py-16 sm:py-20 px-5 sm:px-8 border-b border-[rgba(74,16,16,0.16)]">
           <div className="max-w-[580px] mx-auto text-center">
