@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   Volume2,
   VolumeX,
@@ -21,6 +22,25 @@ import {
   Send,
   ChevronDown,
 } from "lucide-react";
+
+/* ============================================================================
+   0. SUPABASE BACKEND CONFIGURATION
+   Paste your anon / publishable key from Supabase:
+   Project Settings -> API Keys (anon / publishable)
+   ============================================================================ */
+
+const SUPABASE_URL = "https://juacretltcmomtaxqobh.supabase.co";
+const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_KEY_HERE";
+
+const hasSupabaseConfig =
+  SUPABASE_URL &&
+  SUPABASE_ANON_KEY &&
+  !SUPABASE_URL.includes("PASTE_YOUR_") &&
+  !SUPABASE_ANON_KEY.includes("PASTE_YOUR_");
+
+const supabase = hasSupabaseConfig
+  ? createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim())
+  : null;
 
 /* ============================================================================
    1. CENTRAL EDITABLE INVITATION CONFIGURATION
@@ -54,7 +74,7 @@ const DEFAULT_CONFIG = {
     nameUr: "مسجد کی تفصیل جلد بتائی جائے گی",
     addressEn: "Faisalabad, Punjab, Pakistan",
     addressUr: "فیصل آباد، پنجاب، پاکستان",
-    mapsUrl: "", // Editable in Host Studio — falls back to Faisalabad Maps search if empty
+    mapsUrl: "",
   },
   dressCode: {
     en: "Traditional / Modest Formal",
@@ -368,8 +388,29 @@ async function copyText(text) {
   return ok;
 }
 
+function mergeConfigWithSettings(prevCfg, row) {
+  if (!row) return prevCfg;
+  return {
+    ...prevCfg,
+    venue: {
+      ...prevCfg.venue,
+      nameEn: row.venue_en ?? prevCfg.venue.nameEn,
+      nameUr: row.venue_ur ?? prevCfg.venue.nameUr,
+      mapsUrl: row.maps_url ?? prevCfg.venue.mapsUrl,
+    },
+    privacy: {
+      ...prevCfg.privacy,
+      guestPasscodeEnabled:
+        typeof row.passcode_enabled === "boolean"
+          ? row.passcode_enabled
+          : prevCfg.privacy.guestPasscodeEnabled,
+      guestPasscode: row.passcode ?? prevCfg.privacy.guestPasscode,
+    },
+  };
+}
+
 /* ============================================================================
-   4. INLINE SVG ICONS & ORNAMENTS (NO UNICODE PLAY EMOJI ON iOS)
+   4. INLINE SVG ICONS & ORNAMENTS
    ============================================================================ */
 
 function PlayIcon({ className = "w-3 h-3" }) {
@@ -413,7 +454,6 @@ function DiamondOrnament({ className = "w-14 h-4 text-[#C59B76]" }) {
   );
 }
 
-/* Organic 3D Melted Wax Seal SVG (Debossed 8-Point Star — No Initials) */
 function MeltedWaxSeal() {
   return (
     <svg viewBox="0 0 100 100" fill="none" className="w-full h-full overflow-visible" aria-hidden="true">
@@ -443,19 +483,15 @@ function MeltedWaxSeal() {
           <path d="M51 5 C63 4, 72 9, 80 15 C88 22, 94 31, 95 44 C96 56, 92 67, 86 76 C79 86, 68 93, 55 95 C42 97, 30 93, 21 86 C12 79, 6 68, 5 55 C4 42, 8 30, 15 21 C22 11, 37 6, 51 5 Z" />
         </clipPath>
       </defs>
-      {/* Organic melted wax silhouette */}
       <path
         d="M51 5 C63 4, 72 9, 80 15 C88 22, 94 31, 95 44 C96 56, 92 67, 86 76 C79 86, 68 93, 55 95 C42 97, 30 93, 21 86 C12 79, 6 68, 5 55 C4 42, 8 30, 15 21 C22 11, 37 6, 51 5 Z"
         fill="url(#waxBody)"
         stroke="url(#waxRim)"
         strokeWidth="1.5"
       />
-      {/* Raised outer wax lip */}
       <circle cx="50" cy="50" r="35" fill="none" stroke="rgba(255,232,208,0.2)" strokeWidth="2.2" />
-      {/* Sunken debossed inner well */}
       <circle cx="50" cy="50" r="31.5" fill="url(#waxWell)" stroke="rgba(42,6,6,0.6)" strokeWidth="1.2" />
       <circle cx="50" cy="50" r="28" fill="none" stroke="rgba(226,188,162,0.3)" strokeWidth="0.75" />
-      {/* Debossed 8-point star emblem */}
       <g transform="translate(50 50)">
         <path
           d="M0 -15 L3.6 -3.6 L15 0 L3.6 3.6 L0 15 L-3.6 3.6 L-15 0 L-3.6 -3.6 Z"
@@ -472,7 +508,6 @@ function MeltedWaxSeal() {
         />
         <circle cx="0" cy="0" r="2.2" fill="rgba(242,226,204,0.9)" />
       </g>
-      {/* Slow foil light sheen */}
       <g clipPath="url(#waxClip)">
         <rect
           className="wax-sheen"
@@ -505,7 +540,6 @@ export default function App() {
     }
   }, []);
 
-  // Persistent Configuration
   const [config, setConfig] = useState(() => {
     try {
       const saved = localStorage.getItem("ibrahim_fatima_nikkah_config_v1");
@@ -523,12 +557,11 @@ export default function App() {
         };
       }
     } catch {
-      // ignore storage errors
+      // ignore
     }
     return DEFAULT_CONFIG;
   });
 
-  // Persistent RSVPs & Wishes
   const [rsvps, setRsvps] = useState(() => {
     try {
       const saved = localStorage.getItem("ibrahim_fatima_nikkah_rsvps_v1");
@@ -547,19 +580,16 @@ export default function App() {
     }
   });
 
-  // Experience & UI State
   const [lang, setLang] = useState("en");
   const [isLoading, setIsLoading] = useState(true);
-  const [doorState, setDoorState] = useState("closed"); // 'closed' | 'opening' | 'open'
+  const [doorState, setDoorState] = useState("closed");
   const [guestUnlocked, setGuestUnlocked] = useState(!config.privacy.guestPasscodeEnabled);
   const [passcodeInput, setPasscodeInput] = useState("");
   const [passcodeErr, setPasscodeErr] = useState(false);
 
-  // Toast Notification
   const [toastMsg, setToastMsg] = useState("");
   const toastTimer = useRef(null);
 
-  // Audio State (NO autoplay)
   const audioRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -567,7 +597,6 @@ export default function App() {
   const [audioDuration, setAudioDuration] = useState(0);
   const [audioError, setAudioError] = useState(false);
 
-  // Live Countdown State
   const [countdown, setCountdown] = useState({
     days: 0,
     hours: 0,
@@ -576,7 +605,6 @@ export default function App() {
     passed: false,
   });
 
-  // RSVP Form State
   const [rsvpName, setRsvpName] = useState(urlParams.guest || "");
   const [rsvpStatus, setRsvpStatus] = useState("yes");
   const [rsvpGuests, setRsvpGuests] = useState(2);
@@ -584,24 +612,74 @@ export default function App() {
   const [rsvpSubmitted, setRsvpSubmitted] = useState(null);
   const [rsvpFormErr, setRsvpFormErr] = useState("");
 
-  // Guestbook Form State
   const [wishName, setWishName] = useState(urlParams.guest || "");
   const [wishText, setWishText] = useState("");
   const [wishErr, setWishErr] = useState("");
 
-  // Host Studio Modal State
   const [studioOpen, setStudioOpen] = useState(urlParams.admin);
   const [studioAuth, setStudioAuth] = useState(false);
   const [studioPin, setStudioPin] = useState("");
   const [studioPinErr, setStudioPinErr] = useState(false);
-  const [studioTab, setStudioTab] = useState("rsvps"); // 'rsvps' | 'links' | 'editor'
+  const [studioTab, setStudioTab] = useState("rsvps");
   const [qrGuestName, setQrGuestName] = useState("");
   const [qrError, setQrError] = useState(false);
 
   const t = COPY[lang];
   const isUrdu = lang === "ur";
 
-  // Sync to localStorage
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastMsg(""), 2800);
+  };
+
+  // Load live data from Supabase when configured
+  const refreshBackendData = async () => {
+    if (!supabase) return;
+    try {
+      const [rsvpRes, wishRes, settingsRes] = await Promise.all([
+        supabase.from("rsvps").select("*").order("created_at", { ascending: false }),
+        supabase.from("wishes").select("*").order("created_at", { ascending: false }),
+        supabase.from("settings").select("*").eq("id", 1).maybeSingle(),
+      ]);
+
+      if (!rsvpRes.error && Array.isArray(rsvpRes.data)) {
+        const mappedRsvps = rsvpRes.data.map((row) => ({
+          id: String(row.id),
+          name: row.guest_name || "",
+          status: row.status || "yes",
+          guests: Number(row.guest_count ?? 1),
+          message: row.message || "",
+          submittedAt: row.created_at || new Date().toISOString(),
+        }));
+        setRsvps(mappedRsvps);
+      }
+
+      if (!wishRes.error && Array.isArray(wishRes.data)) {
+        const mappedWishes = wishRes.data.map((row) => ({
+          id: String(row.id),
+          name: row.author_name || "",
+          message: row.message || "",
+          date: row.created_at
+            ? String(row.created_at).split("T")[0]
+            : new Date().toISOString().split("T")[0],
+        }));
+        setWishes(mappedWishes.length > 0 ? mappedWishes : INITIAL_WISHES);
+      }
+
+      if (!settingsRes.error && settingsRes.data) {
+        setConfig((prev) => mergeConfigWithSettings(prev, settingsRes.data));
+      }
+    } catch {
+      // fallback to local state if offline
+    }
+  };
+
+  useEffect(() => {
+    refreshBackendData();
+  }, []);
+
+  // Local fallback persistence
   useEffect(() => {
     try {
       localStorage.setItem("ibrahim_fatima_nikkah_config_v1", JSON.stringify(config));
@@ -632,13 +710,11 @@ export default function App() {
     }
   }, [config.privacy.guestPasscodeEnabled]);
 
-  // 500ms loading curtain
   useEffect(() => {
     const id = setTimeout(() => setIsLoading(false), 500);
     return () => clearTimeout(id);
   }, []);
 
-  // Body scroll lock while cover doors or studio modal are active
   useEffect(() => {
     if (doorState !== "open" || studioOpen) {
       document.body.style.overflow = "hidden";
@@ -650,7 +726,6 @@ export default function App() {
     };
   }, [doorState, studioOpen]);
 
-  // Live Countdown to 4 Dec 2026 4:15 PM PKT
   useEffect(() => {
     const compute = () => {
       const target = new Date(config.event.isoDate).getTime();
@@ -672,13 +747,32 @@ export default function App() {
     return () => clearInterval(interval);
   }, [config.event.isoDate]);
 
-  const showToast = (msg) => {
-    setToastMsg(msg);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToastMsg(""), 2800);
+  const saveSettingsToBackend = async (nextCfg) => {
+    if (!supabase) return;
+    const { error } = await supabase.from("settings").upsert(
+      {
+        id: 1,
+        venue_en: nextCfg.venue.nameEn,
+        venue_ur: nextCfg.venue.nameUr,
+        maps_url: nextCfg.venue.mapsUrl || "",
+        passcode_enabled: Boolean(nextCfg.privacy.guestPasscodeEnabled),
+        passcode: nextCfg.privacy.guestPasscode || "1448",
+      },
+      { onConflict: "id" }
+    );
+    if (error) {
+      showToast("Saved locally (check Supabase settings policy)");
+    }
   };
 
-  // Velvet Double-Door Reveal
+  const updateConfig = (updater) => {
+    setConfig((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      saveSettingsToBackend(next);
+      return next;
+    });
+  };
+
   const handleEnterInvitation = () => {
     if (doorState !== "closed") return;
     setDoorState("opening");
@@ -698,7 +792,6 @@ export default function App() {
     }
   };
 
-  // Native Audio Controls
   const togglePlayAudio = async () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -737,7 +830,6 @@ export default function App() {
     audio.currentTime = ratio * audio.duration;
   };
 
-  // Calendar & Maps
   const calLinks = useMemo(() => buildCalendarLinks(config), [config]);
 
   const resolvedMapsUrl = useMemo(() => {
@@ -766,29 +858,49 @@ export default function App() {
     if (ok) showToast(t.addressCopied);
   };
 
-  // RSVP Submit
-  const handleRsvpSubmit = (e) => {
+  const handleRsvpSubmit = async (e) => {
     e.preventDefault();
     if (!rsvpName.trim()) {
       setRsvpFormErr(t.validationName);
       return;
     }
     setRsvpFormErr("");
+    const guestCount = rsvpStatus === "no" ? 0 : Number(rsvpGuests);
     const record = {
       id: `r-${Date.now()}`,
       name: rsvpName.trim(),
       status: rsvpStatus,
-      guests: rsvpStatus === "no" ? 0 : Number(rsvpGuests),
+      guests: guestCount,
       message: rsvpMessage.trim(),
       submittedAt: new Date().toISOString(),
     };
+
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("rsvps")
+        .insert({
+          guest_name: record.name,
+          status: record.status,
+          guest_count: record.guests,
+          message: record.message || null,
+        })
+        .select()
+        .single();
+
+      if (error) {
+        showToast("Could not save RSVP to database. Saved locally.");
+      } else if (data) {
+        record.id = String(data.id);
+        record.submittedAt = data.created_at || record.submittedAt;
+      }
+    }
+
     setRsvps((prev) => [record, ...prev]);
     setRsvpSubmitted(record);
     showToast(t.rsvpSuccessBody);
   };
 
-  // Guestbook Wish Submit
-  const handleWishSubmit = (e) => {
+  const handleWishSubmit = async (e) => {
     e.preventDefault();
     if (!wishName.trim() || !wishText.trim()) {
       setWishErr(t.validationWish);
@@ -801,12 +913,30 @@ export default function App() {
       message: wishText.trim(),
       date: new Date().toISOString().split("T")[0],
     };
+
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("wishes")
+        .insert({
+          author_name: entry.name,
+          message: entry.message,
+        })
+        .select()
+        .single();
+
+      if (error) {
+        showToast("Could not save dua to database. Added locally.");
+      } else if (data) {
+        entry.id = String(data.id);
+        if (data.created_at) entry.date = String(data.created_at).split("T")[0];
+      }
+    }
+
     setWishes((prev) => [entry, ...prev]);
     setWishText("");
     showToast(t.wishPosted);
   };
 
-  // Sharing
   const getShareMessage = () => {
     const isWeb = window.location.protocol.startsWith("http");
     const base = isWeb ? `\n${window.location.href.split("?")[0]}` : "";
@@ -842,7 +972,6 @@ export default function App() {
     );
   };
 
-  // Host Studio Calculations
   const rsvpStats = useMemo(() => {
     const attending = rsvps.filter((r) => r.status === "yes");
     const maybe = rsvps.filter((r) => r.status === "maybe");
@@ -892,7 +1021,6 @@ export default function App() {
         isUrdu ? "font-urdu" : "font-body"
       }`}
     >
-      {/* Google Fonts & Tactile Wine / Cotton-Paper Styles */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Amiri+Quran&family=Ballet:opsz@16..72&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=Noto+Nastaliq+Urdu:wght@400;500;700&display=swap');
 
@@ -923,7 +1051,6 @@ export default function App() {
           text-transform: none !important;
         }
 
-        /* Warm Ivory Cotton Paper with Subtle Grain & Laid Ribs */
         .cotton-paper {
           background-color: #EFEAD8;
           background-image:
@@ -939,7 +1066,6 @@ export default function App() {
             linear-gradient(180deg, rgba(255,253,247,0.55) 0%, rgba(230,223,202,0.4) 100%);
         }
 
-        /* Deep Wine Velvet Texture */
         .wine-velvet {
           background-color: #4A1010;
           background-image:
@@ -961,7 +1087,6 @@ export default function App() {
             radial-gradient(circle at 0% 34%, #5B1514 0%, #4A1010 54%, #320909 100%);
         }
 
-        /* Editorial Tracked Labels (EB Garamond, never sans-serif) */
         .lbl-en {
           font-family: var(--font-body);
           font-size: 11px;
@@ -980,7 +1105,6 @@ export default function App() {
           text-transform: none;
         }
 
-        /* Velvet Door Parting */
         .door-panel {
           transition: transform 1.15s cubic-bezier(0.72, 0, 0.22, 1);
           will-change: transform;
@@ -988,7 +1112,6 @@ export default function App() {
         .door-left-open { transform: translateX(-102%); }
         .door-right-open { transform: translateX(102%); }
 
-        /* Candlelight Gold Motes */
         @keyframes driftMote {
           0% { transform: translate3d(0, 0, 0); opacity: 0; }
           18% { opacity: var(--op, 0.28); }
@@ -1005,7 +1128,6 @@ export default function App() {
           animation-delay: var(--dl, 0s);
         }
 
-        /* Wax Seal Slow Foil Sheen */
         @keyframes waxSheenSweep {
           0%, 64% { transform: translateX(-110px); }
           84%, 100% { transform: translateX(110px); }
@@ -1014,7 +1136,6 @@ export default function App() {
           animation: waxSheenSweep 6s ease-in-out infinite;
         }
 
-        /* Subtle Wine Card Sheen */
         @keyframes cardSheenSweep {
           0%, 68% { transform: translateX(-100%); }
           92%, 100% { transform: translateX(100%); }
@@ -1032,7 +1153,6 @@ export default function App() {
         }
       `}</style>
 
-      {/* Native Multi-Source Quranic Audio Element (NO autoplay) */}
       <audio
         ref={audioRef}
         preload="metadata"
@@ -1051,9 +1171,7 @@ export default function App() {
         ))}
       </audio>
 
-      {/* =====================================================================
-          0. BRIEF 500ms DEEP WINE LOADING CURTAIN
-         ===================================================================== */}
+      {/* 0. LOADING CURTAIN */}
       <div
         className={`fixed inset-0 z-50 flex flex-col items-center justify-center wine-velvet text-[#F2EDE0] transition-opacity duration-500 ${
           isLoading ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
@@ -1066,16 +1184,13 @@ export default function App() {
         </p>
       </div>
 
-      {/* =====================================================================
-          1. OPENING SCREEN — DEEP WINE VELVET DOUBLE DOORS, MOTES & 3D WAX SEAL
-         ===================================================================== */}
+      {/* 1. OPENING SCREEN */}
       {doorState !== "open" && (
         <div
           className={`fixed inset-0 z-40 flex items-center justify-center overflow-y-auto ${
             doorState === "opening" ? "pointer-events-none" : ""
           }`}
         >
-          {/* Left & Right Deep Wine Velvet Doors */}
           <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
             <div
               className={`door-panel door-velvet-l absolute top-0 bottom-0 left-0 w-[50.4%] border-r border-[#C59B76]/25 shadow-[inset_-18px_0_36px_rgba(50,9,9,0.45)] ${
@@ -1089,7 +1204,6 @@ export default function App() {
             />
           </div>
 
-          {/* 10 Faint Drifting Champagne Gold Motes */}
           <div
             className={`fixed inset-0 pointer-events-none overflow-hidden transition-opacity duration-500 ${
               doorState === "opening" ? "opacity-0" : "opacity-100"
@@ -1113,7 +1227,6 @@ export default function App() {
             ))}
           </div>
 
-          {/* Language Toggle in Top Corner */}
           <button
             type="button"
             onClick={() => setLang(isUrdu ? "en" : "ur")}
@@ -1124,7 +1237,6 @@ export default function App() {
             {isUrdu ? "English" : "اردو"}
           </button>
 
-          {/* Warm Champagne Ambient Glow Behind Arch */}
           <div
             className="pointer-events-none fixed top-[46%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(500px,90vw)] h-[min(600px,76vh)] blur-2xl"
             style={{
@@ -1134,7 +1246,6 @@ export default function App() {
             aria-hidden="true"
           />
 
-          {/* Pointed Islamic Arch Cover Frame */}
           <div
             className={`relative z-10 w-full max-w-[420px] mx-4 my-10 px-6 sm:px-10 pt-14 pb-10 text-center text-[#F2EDE0] border border-[rgba(226,188,162,0.32)] border-t-[rgba(242,220,196,0.55)] rounded-t-[205px] rounded-b-[1px] shadow-[0_28px_64px_rgba(50,9,9,0.55),inset_0_1px_0_rgba(255,238,220,0.2),inset_0_0_0_7px_rgba(197,155,118,0.14)] transition-all duration-500 ${
               doorState === "opening" ? "opacity-0 scale-95" : "opacity-100 scale-100"
@@ -1148,14 +1259,12 @@ export default function App() {
               <ArchStarCrest />
             </div>
 
-            {/* Cover Bismillah */}
             <p lang="ar" className="font-ar text-xl sm:text-2xl text-[#F2EDE0]/95 max-w-[86%] mx-auto">
               بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
             </p>
 
             <span className="block w-10 h-px bg-[#C59B76]/55 mx-auto my-3.5" />
 
-            {/* 'The' (Ballet) + 'NIKKAH' (Instrument Serif) */}
             {!isUrdu && (
               <div className="font-script text-5xl sm:text-6xl leading-none text-[#F2EDE0] -mb-3 relative z-10">
                 {t.cvA}
@@ -1171,7 +1280,6 @@ export default function App() {
               {t.cvB}
             </h1>
 
-            {/* Couple Names on Cover */}
             <div className="my-5 space-y-1">
               <p
                 className={
@@ -1202,7 +1310,6 @@ export default function App() {
               </p>
             </div>
 
-            {/* Personalised Guest Greeting on Cover if ?guest= present */}
             {urlParams.guest && (
               <div className="mb-5 py-2 px-4 border-y border-[rgba(226,188,162,0.28)]">
                 <p
@@ -1217,7 +1324,6 @@ export default function App() {
               </div>
             )}
 
-            {/* Optional Private Passcode Gate OR 3D Melted Wax Seal */}
             {!guestUnlocked ? (
               <form onSubmit={handleUnlockGuest} className="mt-4 space-y-3 max-w-[260px] mx-auto">
                 <p className="text-xs text-[#F2EDE0]/80 leading-relaxed">{t.passcodePrompt}</p>
@@ -1260,9 +1366,7 @@ export default function App() {
         </div>
       )}
 
-      {/* =====================================================================
-          2. STICKY TOP BAR (TRANSLUCENT DEEP WINE + INLINE SVG PLAY/PAUSE)
-         ===================================================================== */}
+      {/* 2. STICKY TOP BAR */}
       <header
         className={`fixed top-0 inset-x-0 z-30 border-b border-[rgba(226,188,162,0.28)] bg-[#4A1010]/95 backdrop-blur-md text-[#F2EDE0] transition-all duration-500 ${
           doorState === "open"
@@ -1295,13 +1399,8 @@ export default function App() {
         </div>
       </header>
 
-      {/* =====================================================================
-          MAIN EDITORIAL COMPOSITION
-         ===================================================================== */}
       <main className="pt-14">
-        {/* -------------------------------------------------------------------
-            3. QURANIC RECITATION SECTION (WARM IVORY COTTON PAPER)
-           ------------------------------------------------------------------- */}
+        {/* 3. QURANIC RECITATION SECTION */}
         <section id="quran" className="py-14 sm:py-20 px-5 sm:px-8 border-b border-[rgba(74,16,16,0.16)]">
           <div className="max-w-[600px] mx-auto text-center">
             <div className="flex justify-center mb-3">
@@ -1328,7 +1427,6 @@ export default function App() {
               {t.verseTr}
             </p>
 
-            {/* Tactile Cotton-Paper Audio Player */}
             <div className="mt-8 max-w-[400px] mx-auto cotton-card border border-[rgba(74,16,16,0.22)] shadow-[0_12px_26px_rgba(53,12,12,0.09),inset_0_1px_0_rgba(255,255,255,0.8)] px-3.5 py-3">
               <div className="flex items-center gap-3.5">
                 <button
@@ -1392,24 +1490,19 @@ export default function App() {
           </div>
         </section>
 
-        {/* -------------------------------------------------------------------
-            4. MAIN INVITATION & COUPLE INTRODUCTION (ELEVATED ARCHED CARD)
-           ------------------------------------------------------------------- */}
+        {/* 4. MAIN INVITATION */}
         <section id="invitation" className="py-14 sm:py-20 px-4 sm:px-8">
           <div className="max-w-[560px] mx-auto">
             <div className="relative cotton-card border border-[rgba(74,16,16,0.22)] border-t-[rgba(255,253,246,0.92)] rounded-t-[200px] sm:rounded-t-[240px] rounded-b-[1px] px-6 sm:px-12 pt-16 sm:pt-20 pb-12 sm:pb-14 text-center shadow-[0_24px_52px_rgba(53,12,12,0.12),0_6px_14px_rgba(53,12,12,0.07),inset_0_0_42px_rgba(135,98,64,0.09),inset_0_1px_0_rgba(255,255,255,0.85)]">
-              {/* Inner Hairline Arch */}
               <div
                 className="pointer-events-none absolute inset-2 border border-[rgba(74,16,16,0.14)] rounded-t-[192px] sm:rounded-t-[232px] rounded-b-[1px]"
                 aria-hidden="true"
               />
 
-              {/* Gold Star Crest at Arch Apex */}
               <div className="flex justify-center mb-4">
                 <ArchStarCrest />
               </div>
 
-              {/* Alhamdulillah positioned cleanly below curved shoulders so it never clips */}
               <p
                 lang="ar"
                 className="font-ar text-[18px] sm:text-2xl text-[#4A1010] max-w-[84%] mx-auto mb-4"
@@ -1417,7 +1510,6 @@ export default function App() {
                 الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ
               </p>
 
-              {/* Personalised Guest Banner if ?guest= present */}
               {urlParams.guest && (
                 <div className="mb-5 inline-block border-y border-[#C59B76]/55 py-1.5 px-5">
                   <p
@@ -1436,7 +1528,6 @@ export default function App() {
                 {t.intro}
               </p>
 
-              {/* Single-Line Editorial Couple Lockup */}
               <div className="my-7 space-y-2">
                 <div className="flex flex-col items-center">
                   <h2
@@ -1514,9 +1605,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* -------------------------------------------------------------------
-            5. EVENT DETAILS & LIVE COUNTDOWN (DEEP WINE ARCHITECTURAL SUITE)
-           ------------------------------------------------------------------- */}
+        {/* 5. EVENT DETAILS & COUNTDOWN */}
         <section id="details" className="wine-velvet text-[#F2EDE0] py-16 sm:py-22 px-4 sm:px-8">
           <div className="max-w-[580px] mx-auto">
             <div
@@ -1526,12 +1615,10 @@ export default function App() {
                   "linear-gradient(180deg, rgba(91,21,20,0.52) 0%, rgba(50,9,9,0.42) 100%)",
               }}
             >
-              {/* Inner Champagne Hairline */}
               <div
                 className="pointer-events-none absolute inset-2 border border-[rgba(197,155,118,0.18)]"
                 aria-hidden="true"
               />
-              {/* Subtle Slow Foil Sheen */}
               <div
                 className="pointer-events-none absolute -inset-1/2 wine-card-sheen"
                 style={{
@@ -1552,7 +1639,6 @@ export default function App() {
                 {t.l1}
               </h2>
 
-              {/* Hairline Divided 2x2 Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 border-t border-b border-[rgba(226,188,162,0.28)]">
                 <div className="py-5 px-3 border-b sm:border-e border-[rgba(226,188,162,0.28)]">
                   <p className={`text-[#C59B76] mb-1.5 ${isUrdu ? "lbl-ur" : "lbl-en"}`}>
@@ -1617,7 +1703,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Live Countdown */}
               <div className="mt-9">
                 <p className={`text-[#C59B76] mb-5 ${isUrdu ? "lbl-ur" : "lbl-en"}`}>
                   {t.countdownEyebrow}
@@ -1661,9 +1746,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* -------------------------------------------------------------------
-            6. VENUE, NAVIGATION & CALENDAR INTEGRATION (WARM IVORY)
-           ------------------------------------------------------------------- */}
+        {/* 6. VENUE & CALENDAR */}
         <section id="venue" className="py-16 sm:py-20 px-5 sm:px-8 border-b border-[rgba(74,16,16,0.16)]">
           <div className="max-w-[580px] mx-auto text-center">
             <p className={`text-[#6F4E49] mb-2 ${isUrdu ? "lbl-ur" : "lbl-en"}`}>
@@ -1706,7 +1789,6 @@ export default function App() {
                 {isUrdu ? config.venue.addressUr : config.venue.addressEn}
               </p>
 
-              {/* Navigation Buttons */}
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <a
                   href={resolvedMapsUrl}
@@ -1732,7 +1814,6 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Calendar Links */}
               <div className="mt-8 pt-7 border-t border-[rgba(74,16,16,0.16)]">
                 <p className={`text-[#6F4E49] mb-4 ${isUrdu ? "lbl-ur" : "lbl-en"}`}>
                   {t.calendarHeading}
@@ -1778,9 +1859,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* -------------------------------------------------------------------
-            7. INTERACTIVE RSVP SECTION (WARM IVORY)
-           ------------------------------------------------------------------- */}
+        {/* 7. RSVP SECTION */}
         <section id="rsvp" className="py-16 sm:py-20 px-5 sm:px-8 border-b border-[rgba(74,16,16,0.16)]">
           <div className="max-w-[520px] mx-auto text-center">
             <p className={`text-[#6F4E49] mb-2 ${isUrdu ? "lbl-ur" : "lbl-en"}`}>
@@ -1845,7 +1924,6 @@ export default function App() {
                 onSubmit={handleRsvpSubmit}
                 className="cotton-card border border-[rgba(74,16,16,0.2)] p-6 sm:p-8 text-start space-y-5 shadow-[0_14px_30px_rgba(53,12,12,0.08)]"
               >
-                {/* Attendance Radio Options */}
                 <div className="grid grid-cols-1 gap-2.5">
                   {[
                     { value: "yes", label: t.statusYes },
@@ -1876,7 +1954,6 @@ export default function App() {
                   ))}
                 </div>
 
-                {/* Guest Name */}
                 <div>
                   <label
                     htmlFor="rsvp-name"
@@ -1897,7 +1974,6 @@ export default function App() {
                   />
                 </div>
 
-                {/* Guest Count */}
                 {rsvpStatus !== "no" && (
                   <div>
                     <label
@@ -1924,7 +2000,6 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Optional Message */}
                 <div>
                   <label
                     htmlFor="rsvp-msg"
@@ -1957,9 +2032,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* -------------------------------------------------------------------
-            8. DUAS & WISHES WALL (GUESTBOOK)
-           ------------------------------------------------------------------- */}
+        {/* 8. DUAS & WISHES WALL */}
         <section id="wishes" className="py-16 sm:py-20 px-5 sm:px-8">
           <div className="max-w-[560px] mx-auto text-center">
             <p className={`text-[#6F4E49] mb-2 ${isUrdu ? "lbl-ur" : "lbl-en"}`}>
@@ -1982,7 +2055,6 @@ export default function App() {
               {t.wishesSubtitle}
             </p>
 
-            {/* Post a Dua Form */}
             <form
               onSubmit={handleWishSubmit}
               className="max-w-md mx-auto text-start space-y-3 mb-12"
@@ -2019,7 +2091,6 @@ export default function App() {
               </button>
             </form>
 
-            {/* Editorial Wishes List */}
             <div className="divide-y divide-[rgba(74,16,16,0.16)] border-t border-b border-[rgba(74,16,16,0.16)]">
               {wishes.map((w) => {
                 const isEntryUrdu = /[\u0600-\u06FF]/.test(w.message);
@@ -2051,9 +2122,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* -------------------------------------------------------------------
-            9. CLOSING EXPERIENCE (DEEP WINE VELVET PANEL)
-           ------------------------------------------------------------------- */}
+        {/* 9. CLOSING */}
         <footer className="wine-velvet text-[#F2EDE0] pt-16 sm:pt-20 pb-12 px-5 sm:px-8 text-center">
           <div className="max-w-[580px] mx-auto">
             <p className={`text-[#C59B76] mb-4 ${isUrdu ? "lbl-ur" : "lbl-en"}`}>{t.l3}</p>
@@ -2082,7 +2151,6 @@ export default function App() {
               {t.closing}
             </p>
 
-            {/* Signature: Muhammad & Fatima */}
             <h2
               className={
                 isUrdu
@@ -2103,7 +2171,6 @@ export default function App() {
               {t.endSecond}
             </h2>
 
-            {/* Share Buttons */}
             <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
               <button
                 type="button"
@@ -2128,7 +2195,6 @@ export default function App() {
               </button>
             </div>
 
-            {/* Subtle Footer Host Studio Link */}
             <div className="pt-6 border-t border-[rgba(226,188,162,0.2)] flex items-center justify-center">
               <button
                 type="button"
@@ -2143,16 +2209,13 @@ export default function App() {
         </footer>
       </main>
 
-      {/* =====================================================================
-          10. HOST STUDIO MODAL (PASSCODE PROTECTED — DEMO PIN: 1448)
-         ===================================================================== */}
+      {/* 10. HOST STUDIO MODAL */}
       {studioOpen && (
         <div
           dir="ltr"
           className="fixed inset-0 z-50 bg-[#320909]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
         >
           <div className="w-full max-w-2xl max-h-[90vh] bg-[#F6F2E6] text-[#350C0C] border border-[rgba(74,16,16,0.3)] shadow-[0_24px_64px_rgba(50,9,9,0.5)] flex flex-col overflow-hidden">
-            {/* Header */}
             <div className="px-5 py-4 border-b border-[rgba(74,16,16,0.16)] flex items-center justify-between bg-[#EFEAD8]">
               <div className="flex items-center gap-2.5">
                 <Settings className="w-4 h-4 text-[#4A1010]" />
@@ -2175,6 +2238,7 @@ export default function App() {
                   if (studioPin.trim() === config.privacy.adminPin) {
                     setStudioAuth(true);
                     setStudioPinErr(false);
+                    refreshBackendData();
                   } else {
                     setStudioPinErr(true);
                   }
@@ -2207,7 +2271,6 @@ export default function App() {
               </form>
             ) : (
               <>
-                {/* Studio Tabs */}
                 <div className="flex border-b border-[rgba(74,16,16,0.16)] bg-[#EFEAD8]/65 px-4 gap-5 overflow-x-auto">
                   {[
                     { id: "rsvps", label: "RSVP Dashboard", icon: Users },
@@ -2233,9 +2296,7 @@ export default function App() {
                   })}
                 </div>
 
-                {/* Studio Body */}
                 <div className="p-5 overflow-y-auto flex-1 space-y-6">
-                  {/* TAB 1: RSVP DASHBOARD */}
                   {studioTab === "rsvps" && (
                     <div className="space-y-5">
                       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
@@ -2258,9 +2319,11 @@ export default function App() {
                         ))}
                       </div>
 
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <p className="text-xs text-[#6F4E49]">
-                          Saved locally in this browser.
+                          {hasSupabaseConfig
+                            ? "Synced with Supabase database."
+                            : "Local browser mode (add Supabase keys in App.jsx for cloud sync)."}
                         </p>
                         <button
                           type="button"
@@ -2305,7 +2368,6 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* TAB 2: GUEST INVITE & QR CODE GENERATOR */}
                   {studioTab === "links" && (
                     <div className="space-y-5">
                       <div>
@@ -2386,10 +2448,8 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* TAB 3: LIVE EVENT SETTINGS */}
                   {studioTab === "editor" && (
                     <div className="space-y-5">
-                      {/* Private Guest Passcode Toggle */}
                       <div className="p-4 border border-[rgba(74,16,16,0.18)] bg-[#EFEAD8]/55 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                           <p className="font-medium text-sm flex items-center gap-1.5 text-[#350C0C]">
@@ -2407,7 +2467,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() =>
-                            setConfig((c) => ({
+                            updateConfig((c) => ({
                               ...c,
                               privacy: {
                                 ...c.privacy,
@@ -2434,7 +2494,7 @@ export default function App() {
                             type="text"
                             value={config.privacy.guestPasscode}
                             onChange={(e) =>
-                              setConfig((c) => ({
+                              updateConfig((c) => ({
                                 ...c,
                                 privacy: { ...c.privacy, guestPasscode: e.target.value },
                               }))
@@ -2453,7 +2513,7 @@ export default function App() {
                             type="text"
                             value={config.venue.nameEn}
                             onChange={(e) =>
-                              setConfig((c) => ({
+                              updateConfig((c) => ({
                                 ...c,
                                 venue: { ...c.venue, nameEn: e.target.value },
                               }))
@@ -2470,7 +2530,7 @@ export default function App() {
                             dir="rtl"
                             value={config.venue.nameUr}
                             onChange={(e) =>
-                              setConfig((c) => ({
+                              updateConfig((c) => ({
                                 ...c,
                                 venue: { ...c.venue, nameUr: e.target.value },
                               }))
@@ -2486,7 +2546,7 @@ export default function App() {
                             type="text"
                             value={config.venue.addressEn}
                             onChange={(e) =>
-                              setConfig((c) => ({
+                              updateConfig((c) => ({
                                 ...c,
                                 venue: { ...c.venue, addressEn: e.target.value },
                               }))
@@ -2502,7 +2562,7 @@ export default function App() {
                             type="url"
                             value={config.venue.mapsUrl}
                             onChange={(e) =>
-                              setConfig((c) => ({
+                              updateConfig((c) => ({
                                 ...c,
                                 venue: { ...c.venue, mapsUrl: e.target.value },
                               }))
@@ -2519,7 +2579,7 @@ export default function App() {
                             type="text"
                             value={config.dressCode.en}
                             onChange={(e) =>
-                              setConfig((c) => ({
+                              updateConfig((c) => ({
                                 ...c,
                                 dressCode: { ...c.dressCode, en: e.target.value },
                               }))
@@ -2536,7 +2596,7 @@ export default function App() {
                             dir="rtl"
                             value={config.dressCode.ur}
                             onChange={(e) =>
-                              setConfig((c) => ({
+                              updateConfig((c) => ({
                                 ...c,
                                 dressCode: { ...c.dressCode, ur: e.target.value },
                               }))
@@ -2550,7 +2610,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => {
-                            setConfig(DEFAULT_CONFIG);
+                            updateConfig(DEFAULT_CONFIG);
                             showToast("Restored default details");
                           }}
                           className="inline-flex items-center gap-1.5 text-xs text-[#6F4E49] hover:text-[#4A1010] cursor-pointer"
@@ -2568,9 +2628,7 @@ export default function App() {
         </div>
       )}
 
-      {/* =====================================================================
-          TOAST NOTIFICATION
-         ===================================================================== */}
+      {/* TOAST */}
       <div
         role="status"
         aria-live="polite"
