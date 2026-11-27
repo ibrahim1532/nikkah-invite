@@ -30,7 +30,7 @@ import {
    ============================================================================ */
 
 const SUPABASE_URL = "https://juacretltcmomtaxqobh.supabase.co";
-const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_KEY_HERE";
+const SUPABASE_ANON_KEY = "sb_publishable_IqeQd9MTZKRZMbfp5Eue1w_s86au_FW";
 
 const hasSupabaseConfig =
   SUPABASE_URL &&
