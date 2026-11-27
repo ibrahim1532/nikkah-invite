@@ -1862,23 +1862,26 @@ export default function App() {
           </div>
         </section>
 
-        {/* 7. RSVP SECTION */}
-        <section id="rsvp" className="py-16 sm:py-20 px-5 sm:px-8 border-b border-[rgba(74,16,16,0.16)]">
+       {/* 7. RSVP SECTION */}
+        <section
+          id="rsvp"
+          className="wine-velvet text-[#F2EDE0] py-16 sm:py-22 px-4 sm:px-8 border-b border-[rgba(226,188,162,0.22)]"
+        >
           <div className="max-w-[520px] mx-auto text-center">
-            <p className={`text-[#6F4E49] mb-2 ${isUrdu ? "lbl-ur" : "lbl-en"}`}>
+            <p className={`text-[#C59B76] mb-2 ${isUrdu ? "lbl-ur" : "lbl-en"}`}>
               {t.rsvpEyebrow}
             </p>
             <h2
               className={
                 isUrdu
-                  ? "font-urdu text-3xl sm:text-4xl font-bold text-[#350C0C] mb-3"
-                  : "font-disp italic text-4xl sm:text-5xl text-[#350C0C] mb-3"
+                  ? "font-urdu text-3xl sm:text-4xl font-bold text-[#F2EDE0] mb-3"
+                  : "font-disp italic text-4xl sm:text-5xl text-[#F2EDE0] mb-3"
               }
             >
               {t.rsvpHeading}
             </h2>
             <p
-              className={`max-w-md mx-auto text-[#6F4E49] mb-8 ${
+              className={`max-w-md mx-auto text-[#F2EDE0]/80 mb-8 ${
                 isUrdu ? "font-urdu text-sm sm:text-base" : "font-body italic text-lg"
               }`}
             >
@@ -1886,25 +1889,31 @@ export default function App() {
             </p>
 
             {rsvpSubmitted ? (
-              <div className="cotton-card border border-[rgba(74,16,16,0.24)] p-8 space-y-3 shadow-[0_14px_30px_rgba(53,12,12,0.08)]">
-                <div className="flex justify-center text-[#4A1010]">
+              <div
+                className="border border-[rgba(226,188,162,0.3)] border-t-[rgba(242,220,196,0.5)] p-8 space-y-3 shadow-[0_24px_52px_rgba(50,9,9,0.55),inset_0_1px_0_rgba(255,238,220,0.18)]"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(91,21,20,0.52) 0%, rgba(50,9,9,0.42) 100%)",
+                }}
+              >
+                <div className="flex justify-center text-[#C59B76]">
                   <Check className="w-6 h-6" />
                 </div>
                 <h3
                   className={
                     isUrdu
-                      ? "font-urdu text-2xl font-bold text-[#350C0C]"
-                      : "font-disp text-3xl text-[#350C0C]"
+                      ? "font-urdu text-2xl font-bold text-[#F2EDE0]"
+                      : "font-disp text-3xl text-[#F2EDE0]"
                   }
                 >
                   {t.rsvpSuccessTitle}
                 </h3>
-                <p className={isUrdu ? "font-urdu text-sm text-[#6F4E49]" : "text-[#6F4E49]"}>
+                <p className={isUrdu ? "font-urdu text-sm text-[#F2EDE0]/80" : "text-[#F2EDE0]/80"}>
                   {t.rsvpSuccessBody}
                 </p>
-                <div className="pt-3 border-t border-[rgba(74,16,16,0.14)] text-sm text-[#350C0C]">
+                <div className="pt-3 border-t border-[rgba(226,188,162,0.24)] text-sm text-[#F2EDE0]">
                   <p className="font-medium">{rsvpSubmitted.name}</p>
-                  <p className="text-[#6F4E49]">
+                  <p className="text-[#C59B76]">
                     {rsvpSubmitted.status === "yes"
                       ? `${t.statusYes} (${formatNum(rsvpSubmitted.guests, lang)})`
                       : rsvpSubmitted.status === "maybe"
@@ -1915,7 +1924,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setRsvpSubmitted(null)}
-                  className={`mt-3 inline-block border-b border-[rgba(74,16,16,0.4)] pb-0.5 text-[#4A1010] hover:opacity-75 transition-opacity cursor-pointer ${
+                  className={`mt-3 inline-block border-b border-[#C59B76]/60 pb-0.5 text-[#C59B76] hover:text-[#F2EDE0] transition-colors cursor-pointer ${
                     isUrdu ? "font-urdu text-xs" : "lbl-en text-[10px]"
                   }`}
                 >
@@ -1925,7 +1934,11 @@ export default function App() {
             ) : (
               <form
                 onSubmit={handleRsvpSubmit}
-                className="cotton-card border border-[rgba(74,16,16,0.2)] p-6 sm:p-8 text-start space-y-5 shadow-[0_14px_30px_rgba(53,12,12,0.08)]"
+                className="border border-[rgba(226,188,162,0.3)] border-t-[rgba(242,220,196,0.5)] p-6 sm:p-8 text-start space-y-5 shadow-[0_24px_52px_rgba(50,9,9,0.55),inset_0_1px_0_rgba(255,238,220,0.18)]"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(91,21,20,0.52) 0%, rgba(50,9,9,0.42) 100%)",
+                }}
               >
                 <div className="grid grid-cols-1 gap-2.5">
                   {[
@@ -1939,8 +1952,8 @@ export default function App() {
                       onClick={() => setRsvpStatus(opt.value)}
                       className={`w-full px-4 py-3 border text-start flex items-center justify-between transition-colors cursor-pointer ${
                         rsvpStatus === opt.value
-                          ? "border-[#4A1010] bg-[#4A1010] text-[#F2EDE0]"
-                          : "border-[rgba(74,16,16,0.22)] bg-transparent text-[#350C0C] hover:border-[#4A1010]"
+                          ? "border-[#F2EDE0] bg-[#F2EDE0] text-[#4A1010]"
+                          : "border-[rgba(226,188,162,0.32)] bg-[#320909]/40 text-[#F2EDE0] hover:border-[#C59B76]"
                       }`}
                     >
                       <span className={isUrdu ? "font-urdu text-sm" : "font-body text-base"}>
@@ -1949,8 +1962,8 @@ export default function App() {
                       <span
                         className={`w-2 h-2 rotate-45 border ${
                           rsvpStatus === opt.value
-                            ? "border-[#C59B76] bg-[#C59B76]"
-                            : "border-[rgba(74,16,16,0.35)]"
+                            ? "border-[#4A1010] bg-[#4A1010]"
+                            : "border-[rgba(226,188,162,0.45)]"
                         }`}
                       />
                     </button>
@@ -1960,7 +1973,7 @@ export default function App() {
                 <div>
                   <label
                     htmlFor="rsvp-name"
-                    className={`block text-[#6F4E49] mb-1.5 ${isUrdu ? "lbl-ur" : "lbl-en"}`}
+                    className={`block text-[#C59B76] mb-1.5 ${isUrdu ? "lbl-ur" : "lbl-en"}`}
                   >
                     {t.fieldName}
                   </label>
@@ -1973,7 +1986,7 @@ export default function App() {
                       setRsvpFormErr("");
                     }}
                     placeholder={t.fieldNamePlaceholder}
-                    className="w-full bg-[#EFEAD8]/55 border border-[rgba(74,16,16,0.25)] px-3.5 py-2.5 text-[#350C0C] placeholder:text-[#6F4E49]/55 focus:outline-none focus:border-[#4A1010]"
+                    className="w-full bg-[#320909]/60 border border-[rgba(226,188,162,0.35)] px-3.5 py-2.5 text-[#F2EDE0] placeholder:text-[#F2EDE0]/45 focus:outline-none focus:border-[#C59B76]"
                   />
                 </div>
 
@@ -1981,7 +1994,7 @@ export default function App() {
                   <div>
                     <label
                       htmlFor="rsvp-guests"
-                      className={`block text-[#6F4E49] mb-1.5 ${isUrdu ? "lbl-ur" : "lbl-en"}`}
+                      className={`block text-[#C59B76] mb-1.5 ${isUrdu ? "lbl-ur" : "lbl-en"}`}
                     >
                       {t.fieldGuests}
                     </label>
@@ -1990,15 +2003,15 @@ export default function App() {
                         id="rsvp-guests"
                         value={rsvpGuests}
                         onChange={(e) => setRsvpGuests(Number(e.target.value))}
-                        className="w-full appearance-none bg-[#EFEAD8]/55 border border-[rgba(74,16,16,0.25)] px-3.5 py-2.5 text-[#350C0C] focus:outline-none focus:border-[#4A1010]"
+                        className="w-full appearance-none bg-[#320909]/60 border border-[rgba(226,188,162,0.35)] px-3.5 py-2.5 text-[#F2EDE0] focus:outline-none focus:border-[#C59B76]"
                       >
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                          <option key={n} value={n} className="bg-[#F6F2E6]">
+                          <option key={n} value={n} className="bg-[#4A1010] text-[#F2EDE0]">
                             {formatNum(n, lang)}
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="w-4 h-4 text-[#6F4E49] pointer-events-none absolute top-1/2 -translate-y-1/2 end-3" />
+                      <ChevronDown className="w-4 h-4 text-[#C59B76] pointer-events-none absolute top-1/2 -translate-y-1/2 end-3" />
                     </div>
                   </div>
                 )}
@@ -2006,7 +2019,7 @@ export default function App() {
                 <div>
                   <label
                     htmlFor="rsvp-msg"
-                    className={`block text-[#6F4E49] mb-1.5 ${isUrdu ? "lbl-ur" : "lbl-en"}`}
+                    className={`block text-[#C59B76] mb-1.5 ${isUrdu ? "lbl-ur" : "lbl-en"}`}
                   >
                     {t.fieldMessage}
                   </label>
@@ -2016,15 +2029,15 @@ export default function App() {
                     value={rsvpMessage}
                     onChange={(e) => setRsvpMessage(e.target.value)}
                     placeholder={t.fieldMessagePlaceholder}
-                    className="w-full bg-[#EFEAD8]/55 border border-[rgba(74,16,16,0.25)] px-3.5 py-2.5 text-[#350C0C] placeholder:text-[#6F4E49]/55 focus:outline-none focus:border-[#4A1010] resize-none"
+                    className="w-full bg-[#320909]/60 border border-[rgba(226,188,162,0.35)] px-3.5 py-2.5 text-[#F2EDE0] placeholder:text-[#F2EDE0]/45 focus:outline-none focus:border-[#C59B76] resize-none"
                   />
                 </div>
 
-                {rsvpFormErr && <p className="text-xs text-[#4A1010]">{rsvpFormErr}</p>}
+                {rsvpFormErr && <p className="text-xs text-[#E8B4A6]">{rsvpFormErr}</p>}
 
                 <button
                   type="submit"
-                  className={`w-full py-3.5 bg-[#4A1010] text-[#F2EDE0] border border-[#4A1010] hover:bg-transparent hover:text-[#4A1010] transition-colors cursor-pointer ${
+                  className={`w-full py-3.5 bg-[#F2EDE0] text-[#4A1010] border border-[#F2EDE0] hover:bg-transparent hover:text-[#F2EDE0] transition-colors cursor-pointer ${
                     isUrdu ? "font-urdu text-sm" : "lbl-en"
                   }`}
                 >
