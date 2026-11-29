@@ -55,17 +55,17 @@ const DEFAULT_CONFIG = {
     en: "Fatima Noor",
     ur: "فاطمہ نور",
   },
-  event: {
-    isoDate: "2026-12-04T16:15:00+05:00",
-    endIsoDate: "2026-12-04T18:30:00+05:00",
+ event: {
+    isoDate: "2026-12-04T14:00:00+05:00",
+    endIsoDate: "2026-12-04T16:00:00+05:00",
     dayEn: "Friday",
     dayUr: "جمعہ",
     dateEn: "4 December 2026",
     dateUr: "۴ دسمبر ۲۰۲۶",
     hijriEn: "23 Jumada al-Thani 1448 AH",
     hijriUr: "۲۳ جمادی الثانی ۱۴۴۸ھ",
-    timeEn: "After Namaz-e-Asr",
-    timeUr: "نمازِ عصر کے بعد",
+    timeEn: "Directly After Namaz-e-Jummah",
+    timeUr: "نمازِ جمعہ کے فوراً بعد",
   },
   venue: {
     cityEn: "Faisalabad, Pakistan",
@@ -542,7 +542,7 @@ export default function App() {
 
   const [config, setConfig] = useState(() => {
     try {
-      const saved = localStorage.getItem("ibrahim_fatima_nikkah_config_v1");
+      const saved = localStorage.getItem("ibrahim_fatima_nikkah_config_v2");
       if (saved) {
         const parsed = JSON.parse(saved);
         return {
@@ -682,7 +682,7 @@ export default function App() {
   // Local fallback persistence
   useEffect(() => {
     try {
-      localStorage.setItem("ibrahim_fatima_nikkah_config_v1", JSON.stringify(config));
+      localStorage.setItem("ibrahim_fatima_nikkah_config_v2", JSON.stringify(config));
     } catch {
       // ignore
     }
